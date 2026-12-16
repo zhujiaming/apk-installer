@@ -1,22 +1,14 @@
 {
   "name": "apk-installer",
-  "version": "1.6.0",
-  "description": "",
-  "main": "main.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "electron .",
-    "build:win": "electron-builder --config build.config.win.js --win",
-    "build:mac": "electron-builder --config build.config.js -m -c.mac.identity=null"
-  },
-  "author": "zhujiaming <ah_zjm@163.com>",
+  "version": "2.0.0",
+  "private": true,
   "license": "MIT",
-  "email": "ah_zjm@163.com",
-  "homepage": "https://github.com/zhujiaming",
-  "maintainers": ["zhujiaming"],
-  "dependencies": {},
-  "devDependencies": {
-    "electron": "^10.0.0",
-    "electron-builder": "^23.6.0"
-  }
+  "type": "module",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "node --test tests/*.test.js",
+    "tauri": "tauri"
+  },
+  "devDependencies": { "@tauri-apps/cli": "^2.10.0" }
 }

@@ -1,0 +1,33 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Apk Installer",
+  "version": "2.0.0",
+  "identifier": "com.zhujm.apk-installer",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{
+      "title": "APK 安装器 · 2.0.0", "theme": "Light",
+      "width": 380, "height": 212, "center": true,
+      "visible": false, "resizable": false, "maximizable": false
+    }],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "resources": ["tools/*"],
+    "fileAssociations": [{
+      "ext": ["apk"], "name": "Android Package", "description": "Android 应用安装包",
+      "role": "Viewer", "rank": "Default", "mimeType": "application/vnd.android.package-archive"
+    }],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": { "compression": "lzma", "languages": ["SimpChinese", "English"] }
+    },
+    "macOS": { "signingIdentity": "-", "minimumSystemVersion": "11.0" }
+  }
+}

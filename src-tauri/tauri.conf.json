@@ -1,13 +1,13 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Apk Installer",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "identifier": "com.zhujm.apk-installer",
   "build": { "frontendDist": "../ui" },
   "app": {
     "withGlobalTauri": true,
     "windows": [{
-      "title": "APK 安装器 · 2.0.0", "theme": "Light",
+      "title": "APK 安装器 · 2.1.0", "theme": "Light",
       "width": 380, "height": 171, "center": true,
       "visible": false, "resizable": false, "maximizable": false
     }],

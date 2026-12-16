@@ -1,20 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>APK 安装器</title>
   <defs>
-    <linearGradient id="tile" x1=".25" y1="0" x2=".75" y2="1">
-      <stop stop-color="#32c5f8"/><stop offset=".54" stop-color="#087fff"/><stop offset="1" stop-color="#224ade"/>
+    <linearGradient id="tile" x1=".32" y1="0" x2=".64" y2="1">
+      <stop stop-color="#45cbff"/><stop offset=".48" stop-color="#0c91ff"/><stop offset="1" stop-color="#2043de"/>
     </linearGradient>
-    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#fff"/><stop offset="1" stop-color="#c6f3ff"/>
+    <radialGradient id="sky" cx=".32" cy="0" r=".75">
+      <stop stop-color="#a0f6ff" stop-opacity=".56"/><stop offset="1" stop-color="#66cdff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity=".68"/><stop offset=".4" stop-color="#9eeaff" stop-opacity=".18"/><stop offset="1" stop-color="#001c98" stop-opacity=".36"/>
     </linearGradient>
-    <linearGradient id="side" x1="0" y1="0" x2=".2" y2="1">
-      <stop stop-color="#d3f8ff"/><stop offset="1" stop-color="#72d3ff"/>
+    <linearGradient id="aluminium">
+      <stop stop-color="#587cb6"/><stop offset=".04" stop-color="#a8ccf1"/><stop offset=".105" stop-color="#f7ffff"/><stop offset=".16" stop-color="#bfdfff"/><stop offset=".36" stop-color="#8bb6e2"/><stop offset=".69" stop-color="#adcff2"/><stop offset=".85" stop-color="#e3f5ff"/><stop offset=".94" stop-color="#81aad9"/><stop offset="1" stop-color="#345387"/>
     </linearGradient>
+    <linearGradient id="rim" x1=".2" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".3" stop-color="#c3e3ff"/><stop offset=".6" stop-color="#ffffff"/><stop offset="1" stop-color="#d5f1ff"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".25" y1="0" x2=".65" y2="1">
+      <stop stop-color="#2966d6"/><stop offset=".54" stop-color="#10295f"/><stop offset="1" stop-color="#061230"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".22" r=".56">
+      <stop stop-color="#26caff" stop-opacity=".76"/><stop offset="1" stop-color="#0d61ef" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="green" x1=".36" y1="0" x2=".7" y2="1">
+      <stop stop-color="#caff83"/><stop offset=".48" stop-color="#64f582"/><stop offset="1" stop-color="#22d392"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1=".25" y1="0" x2=".75" y2="1">
+      <stop stop-color="#fff"/><stop offset=".48" stop-color="#fff"/><stop offset="1" stop-color="#d1f6ff"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#b6e9ff"/><stop offset="1" stop-color="#57bdff"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="24"/></filter>
+    <filter id="drop" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="13"/></filter>
+    <path id="screen" d="M347 277H677Q711 277 718 307L812 740Q827 803 756 803H268Q197 803 212 740L306 307Q313 277 347 277Z"/>
+    <path id="download" d="M485 116H539Q563 116 563 140V315H629C654 315 666 342 647 361L534 470Q512 491 490 470L377 361C358 342 370 315 395 315H461V140Q461 116 485 116Z"/>
   </defs>
+  <!-- Sky-blue tile -->
   <rect x="42" y="42" width="940" height="940" rx="218" fill="url(#tile)"/>
-  <path d="M209 407 489 550 V860 L238 730Q209 715 209 682Z" fill="url(#front)"/>
-  <path d="M815 407 535 550 V860 L786 730Q815 715 815 682Z" fill="url(#side)"/>
-  <path d="m220 362 259-132q33-17 66 0l259 132-292 149Z" fill="#fff"/>
-  <path d="M512 157v216m-90-88 90 90 90-90" stroke="#087ff0" stroke-width="116" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M512 157v216m-90-88 90 90 90-90" stroke="#fff" stroke-width="62" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m282 643 100 51" stroke="#328dff" stroke-width="32" stroke-linecap="round"/>
+  <rect x="45" y="45" width="934" height="934" rx="215" fill="url(#sky)" stroke="url(#lip)" stroke-width="6"/>
+  <!-- Foreshortened handset: raised front edge and inset USB-C port -->
+  <g transform="translate(512 0) scale(.93 1) translate(-512 0)">
+  <ellipse cx="512" cy="863" rx="310" ry="47" fill="#00166f" opacity=".61" filter="url(#soft)"/>
+  <path d="M164 755H860V803Q860 884 764 884H260Q164 884 164 803Z" fill="url(#aluminium)" stroke="#295db6" stroke-width="4"/>
+  <rect x="459" y="850" width="106" height="22" rx="11" fill="#416391" stroke="#dbedff" stroke-width="3"/>
+  <rect x="465" y="853" width="94" height="14" rx="7" fill="#102349"/>
+  <g fill="#36527f">
+    <circle cx="327" cy="859" r="7"/><circle cx="353" cy="859" r="7"/><circle cx="379" cy="859" r="7"/><circle cx="405" cy="859" r="7"/>
+    <circle cx="619" cy="859" r="7"/><circle cx="645" cy="859" r="7"/><circle cx="671" cy="859" r="7"/><circle cx="697" cy="859" r="7"/>
+  </g>
+  <path d="M345 244H679Q736 244 747 292L857 735Q880 834 762 834H262Q144 834 167 735L277 292Q288 244 345 244Z" fill="url(#rim)" stroke="#fff" stroke-width="6"/>
+  <use href="#screen" fill="url(#glass)" stroke="#071938" stroke-width="15"/>
+  <use href="#screen" fill="url(#glow)"/>
+  <rect x="429" y="763" width="166" height="10" rx="5" fill="#d7eaff" opacity=".85"/>
+  <!-- Android head on the screen -->
+  <g stroke-linecap="round">
+    <path d="M396 588L355 523M628 588L669 523" stroke="#83fa85" stroke-width="23"/>
+    <path d="M295 708C300 609 392 536 512 536S724 609 729 708Q729 715 721 715H303Q295 715 295 708Z" fill="url(#green)"/>
+    <g fill="#0a2645"><ellipse cx="412" cy="644" rx="24" ry="21"/><ellipse cx="612" cy="644" rx="24" ry="21"/></g>
+  </g>
+  </g>
+  <!-- Floating installation arrow -->
+  <use href="#download" transform="translate(0 32)" fill="#002677" opacity=".5" filter="url(#drop)"/>
+  <use href="#download" transform="translate(0 14)" fill="url(#edge)" stroke="url(#edge)" stroke-width="6"/>
+  <use href="#download" fill="url(#arrow)" stroke="white" stroke-width="6" stroke-linejoin="round"/>
 </svg>

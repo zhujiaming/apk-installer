@@ -104,15 +104,27 @@ async fn configure_adb(app: AppHandle, reset: bool) -> Result<Option<PathBuf>, S
     adb_path(&app).map(Some)
 }
 
-// Keep in sync with ui/style.css: header, toolbar, footer and 35px rows.
-fn content_height(count: usize) -> f64 {
-    58.0 + 26.0 + 52.0 + 35.0 * count.clamp(1, 10) as f64
+struct WindowLayout {
+    top_inset: f64,
+}
+
+impl WindowLayout {
+    fn new(inner_height: f64, visible_height: f64) -> Self {
+        Self {
+            top_inset: (inner_height - visible_height).max(0.0),
+        }
+    }
+
+    fn height(&self, count: usize) -> f64 {
+        // Keep in sync with ui/style.css: header, toolbar, footer and device rows.
+        self.top_inset + 58.0 + 26.0 + 52.0 + 35.0 * count.clamp(1, 10) as f64
+    }
 }
 
 fn fit_devices(win: &tauri::WebviewWindow, count: usize) -> tauri::Result<()> {
     let scale = win.scale_factor()?;
     let inner = win.inner_size()?;
-    let height = (content_height(count) * scale).round() as u32;
+    let height = (win.state::<WindowLayout>().height(count) * scale).round() as u32;
     if height == inner.height {
         return Ok(());
     }
@@ -196,10 +208,22 @@ fn main() {
             let scale = win.scale_factor()?;
             let inner = win.inner_size()?.to_logical::<f64>(scale);
             let outer = win.outer_size()?.to_logical::<f64>(scale);
-            win.set_size(tauri::LogicalSize::new(
-                380.0 - (outer.width - inner.width),
-                content_height(0),
-            ))?;
+            // On macOS the WebView frame can extend under the title bar. Measure
+            // the obscured part once in logical points, before showing the window.
+            #[cfg(target_os = "macos")]
+            let visible_height = {
+                // SAFETY: setup runs on the main thread and win owns this live NSWindow.
+                let native = unsafe { &*win.ns_window()?.cast::<objc2_app_kit::NSWindow>() };
+                native.contentLayoutRect().size.height
+            };
+            #[cfg(not(target_os = "macos"))]
+            let visible_height = inner.height;
+            let layout = WindowLayout::new(inner.height, visible_height);
+            let minimum =
+                tauri::LogicalSize::new(380.0 - (outer.width - inner.width), layout.height(0));
+            app.manage(layout);
+            win.set_min_size(Some(minimum))?;
+            win.set_size(minimum)?;
             win.center()?;
             win.show()?;
             Ok(())
@@ -234,7 +258,9 @@ mod tests {
             (11, 486.),
             (100, 486.),
         ] {
-            assert_eq!(content_height(count), height);
+            // Normal client area vs. a 171pt WebView with only 139pt visible.
+            assert_eq!(WindowLayout::new(171., 171.).height(count), height);
+            assert_eq!(WindowLayout::new(171., 139.).height(count), height + 32.);
         }
     }
     #[test]

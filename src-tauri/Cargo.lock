@@ -43,6 +43,7 @@ name = "apk-installer"
 version = "2.1.0"
 dependencies = [
  "flate2",
+ "objc2-app-kit",
  "serde",
  "tauri",
  "tauri-build",

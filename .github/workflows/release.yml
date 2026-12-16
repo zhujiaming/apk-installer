@@ -1,9 +1,12 @@
-name: Build and release
+name: Retry macOS builds and publish v2.1.1
 
 on:
   push:
-    tags: ['v*.*.*']
-  workflow_dispatch:
+    branches: ['ci/retry-v2.1.1']
+
+env:
+  RELEASE_TAG: v2.1.1
+  RELEASE_SHA: 6ceb447ae6e7eddf3f1f6a5865258db319bc0399
 
 permissions:
   contents: read
@@ -17,24 +20,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: windows-x64
-            runner: windows-latest
-            target: x86_64-pc-windows-msvc
-            bundle: nsis
-            ext: exe
           - platform: macos-arm64
-            runner: macos-latest
+            runner: macos-15-intel
             target: aarch64-apple-darwin
             bundle: dmg
             ext: dmg
           - platform: macos-x64
-            runner: macos-latest
+            runner: macos-15-intel
             target: x86_64-apple-darwin
             bundle: dmg
             ext: dmg
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ env.RELEASE_SHA }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -49,7 +48,7 @@ jobs:
           version=$(node -p "require('./package.json').version")
           test "$version" = "$(node -p "require('./src-tauri/tauri.conf.json').version")"
           grep -Fx "version = \"$version\"" src-tauri/Cargo.toml
-          if [[ "$GITHUB_REF_TYPE" = tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          test "$RELEASE_TAG" = "v$version"
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - run: npm test
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
@@ -70,28 +69,38 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ env.RELEASE_SHA }}
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          pattern: installer-*
+          pattern: installer-macos-*
           path: out
           merge-multiple: true
+      - name: Reuse the Windows artifact built from the same commit
+        uses: actions/download-artifact@v8
+        with:
+          name: installer-windows-x64
+          run-id: 49764136188
+          github-token: ${{ github.token }}
+          path: out
       - name: Verify assets and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$RELEASE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49764136188" --jq .head_sha)" = "$RELEASE_SHA"
           cd out
           for platform in windows-x64.exe macos-arm64.dmg macos-x64.dmg; do
-            test -s "Apk-Installer-${GITHUB_REF_NAME#v}-$platform"
+            test -s "Apk-Installer-${RELEASE_TAG#v}-$platform"
           done
           sha256sum *.exe *.dmg > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
-            --title "Apk Installer $GITHUB_REF_NAME" --notes-file ../RELEASE.md \
+          gh release create "$RELEASE_TAG" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "Apk Installer $RELEASE_TAG" --notes-file ../RELEASE.md \
             *.exe *.dmg SHA256SUMS.txt

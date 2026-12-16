@@ -132,17 +132,25 @@ async function install(targets) {
   feedback(`正在安装 ${apk.name}，请留意手机提示`);
   const results = await Promise.all(targets.map(async serial => {
     try {
-      await invoke('install', { serial, path: apk.path });
-      record(`${serial}  安装完成`, 'success');
-      return true;
+      const outcome = await invoke('install', { serial, path: apk.path });
+      if (outcome === 'cancelled') {
+        record(`${serial}  已取消重装，保留原应用`);
+        return 'cancelled';
+      }
+      record(`${serial}  ${outcome === 'reinstalled' ? '卸载并重新安装完成' : '安装完成'}`, 'success');
+      return 'success';
     } catch (e) {
       record(`${serial}  安装失败：${e}`, 'error');
-      return false;
+      return 'failed';
     }
   }));
-  const failed = results.filter(ok => !ok).length;
+  const failed = results.filter(r => r === 'failed').length;
+  const cancelled = results.filter(r => r === 'cancelled').length;
   busy = false;
-  feedback(failed ? `${failed} 台失败，点击查看日志` : `${targets.length} 台设备安装完成`, failed ? 'error' : 'success');
+  if (failed || cancelled) {
+    const summary = [failed && `${failed} 台失败`, cancelled && `${cancelled} 台取消`].filter(Boolean).join('，');
+    feedback(`${summary}，点击查看日志`, failed ? 'error' : '');
+  } else feedback(`${targets.length} 台设备安装完成`, 'success');
   drawDevices();
   if (pending) {
     const next = pending;

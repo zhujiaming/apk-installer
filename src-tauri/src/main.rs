@@ -1,11 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod adb;
+mod apk;
 use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
 use tauri::{AppHandle, Emitter, Manager, State};
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
 #[derive(Default)]
 struct Session {
@@ -109,9 +110,28 @@ async fn devices(app: AppHandle) -> Result<Vec<adb::Device>, String> {
 }
 
 #[tauri::command]
-async fn install(app: AppHandle, path: String, serial: String) -> Result<(), String> {
+async fn install(app: AppHandle, path: String, serial: String) -> Result<adb::Outcome, String> {
     apk_size(PathBuf::from(&path))?;
-    adb::install(&adb_path(&app)?, &serial, &path).await
+    adb::install(&adb_path(&app)?, &serial, &path, |message| async move {
+        let Some(window) = app.get_webview_window("main") else {
+            return false;
+        };
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        app.dialog()
+            .message(message)
+            .parent(&window)
+            .title("无法覆盖安装，是否卸载后重装？")
+            .kind(MessageDialogKind::Warning)
+            .buttons(MessageDialogButtons::OkCancelCustom(
+                "卸载并重新安装".into(),
+                "取消".into(),
+            ))
+            .show(move |approved| {
+                let _ = tx.send(approved);
+            });
+        rx.await.unwrap_or(false)
+    })
+    .await
 }
 
 fn main() {

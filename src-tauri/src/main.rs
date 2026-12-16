@@ -104,9 +104,40 @@ async fn configure_adb(app: AppHandle, reset: bool) -> Result<Option<PathBuf>, S
     adb_path(&app).map(Some)
 }
 
+// Keep in sync with ui/style.css: header, toolbar, footer and 35px rows.
+fn content_height(count: usize) -> f64 {
+    58.0 + 26.0 + 52.0 + 35.0 * count.clamp(1, 10) as f64
+}
+
+fn fit_devices(win: &tauri::WebviewWindow, count: usize) -> tauri::Result<()> {
+    let scale = win.scale_factor()?;
+    let inner = win.inner_size()?;
+    let height = (content_height(count) * scale).round() as u32;
+    if height == inner.height {
+        return Ok(());
+    }
+    let pos = win.outer_position()?;
+    let frame = win.outer_size()?.height.saturating_sub(inner.height);
+    win.set_size(tauri::PhysicalSize::new(inner.width, height))?;
+    // Preserve the top-left corner unless growing would hide the footer.
+    if let Some(screen) = win.current_monitor()? {
+        let area = screen.work_area();
+        let bottom = area.position.y + area.size.height as i32;
+        let max_y = (bottom - (height + frame) as i32).max(area.position.y);
+        let y = pos.y.clamp(area.position.y, max_y);
+        win.set_position(tauri::PhysicalPosition::new(pos.x, y))?;
+    }
+    Ok(())
+}
+
 #[tauri::command]
-async fn devices(app: AppHandle) -> Result<Vec<adb::Device>, String> {
-    adb::devices(&adb_path(&app)?).await
+async fn devices(app: AppHandle, window: tauri::WebviewWindow) -> Result<Vec<adb::Device>, String> {
+    let result = adb::devices(&adb_path(&app)?).await;
+    // A window manager error should never prevent device enumeration.
+    if let Err(err) = fit_devices(&window, result.as_ref().map_or(0, Vec::len)) {
+        eprintln!("调整窗口失败：{err}");
+    }
+    result
 }
 
 #[tauri::command]
@@ -167,7 +198,7 @@ fn main() {
             let outer = win.outer_size()?.to_logical::<f64>(scale);
             win.set_size(tauri::LogicalSize::new(
                 380.0 - (outer.width - inner.width),
-                240.0 - (outer.height - inner.height),
+                content_height(0),
             ))?;
             win.center()?;
             win.show()?;
@@ -192,6 +223,20 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn window_fits_one_to_ten_device_rows() {
+        for (count, height) in [
+            (0, 171.),
+            (1, 171.),
+            (2, 206.),
+            (9, 451.),
+            (10, 486.),
+            (11, 486.),
+            (100, 486.),
+        ] {
+            assert_eq!(content_height(count), height);
+        }
+    }
     #[test]
     fn resolves_relative_and_mixed_case_paths() {
         let args = ["installer", "a.apk", "目录/foo & bar.APK", "bad.apk.zip"]

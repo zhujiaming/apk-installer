@@ -8,7 +8,7 @@
     "withGlobalTauri": true,
     "windows": [{
       "title": "APK 安装器 · 2.0.0", "theme": "Light",
-      "width": 380, "height": 212, "center": true,
+      "width": 380, "height": 171, "center": true,
       "visible": false, "resizable": false, "maximizable": false
     }],
     "security": {

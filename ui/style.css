@@ -31,7 +31,7 @@ nav b, #adb { flex: 1; font-weight: 500; }
 label { cursor: pointer; }
 #devices label { margin: 0 11px; height: 35px; gap: 8px; }
 #devices label + label { border-top: 1px solid var(--line); }
-#devices label:only-child, .empty { height: 100%; }
+.empty { height: 100%; }
 .empty { justify-content: center; color: var(--muted); font-size: 12px; text-align: center; padding: 0 12px; }
 input { flex: none; appearance: none; -webkit-appearance: none; margin: 0; width: 17px; height: 17px; border: 1.5px solid #b8c2cf; border-radius: 50%; cursor: pointer; }
 input:checked { background: var(--blue); border-color: var(--blue); }
@@ -61,5 +61,13 @@ li + li { border-top: 1px solid var(--line); }
 .error { color: #c03529; }
 .success { color: #118258; }
 #drop { position: fixed; inset: 6px; border: 2px dashed var(--blue); color: var(--blue); border-radius: 14px; background: #f3f8fffa; justify-content: center; font-weight: 600; pointer-events: none; }
-@media (max-height: 205px) { header { height: 52px; } footer { height: 46px; } #devices label { height: 32px; } }
+/* The native window grows by one row at a time. Keep controls outside the scroll area. */
+header, footer { flex-shrink: 0; }
+#devices { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 180px) {
+  #panel nav { height: 30px; }
+  #panel { padding-bottom: 4px; }
+  #options label, #options div { height: 30px; }
+  small { margin: 3px 5px 5px; line-height: 1.3; }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

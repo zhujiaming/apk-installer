@@ -1,0 +1,97 @@
+name: Build and release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+            ext: exe
+          - platform: macos-arm64
+            runner: macos-latest
+            target: aarch64-apple-darwin
+            bundle: dmg
+            ext: dmg
+          - platform: macos-x64
+            runner: macos-latest
+            target: x86_64-apple-darwin
+            bundle: dmg
+            ext: dmg
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Rust target
+        run: rustup target add ${{ matrix.target }}
+      - run: npm ci
+      - name: Check tag and version
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "$version" = "$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          grep -Fx "version = \"$version\"" src-tauri/Cargo.toml
+          if [[ "$GITHUB_REF_TYPE" = tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm test
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Build installer
+        run: npm run build -- --target ${{ matrix.target }} --bundles ${{ matrix.bundle }} --ci
+      - name: Collect installer
+        shell: bash
+        run: |
+          mkdir out
+          cp src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.bundle }}/*.${{ matrix.ext }} "out/Apk-Installer-${VERSION}-${{ matrix.platform }}.${{ matrix.ext }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer-${{ matrix.platform }}
+          path: out/*
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installer-*
+          path: out
+          merge-multiple: true
+      - name: Verify assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          for platform in windows-x64.exe macos-arm64.dmg macos-x64.dmg; do
+            test -s "Apk-Installer-${GITHUB_REF_NAME#v}-$platform"
+          done
+          sha256sum *.exe *.dmg > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "Apk Installer $GITHUB_REF_NAME" --notes-file ../RELEASE.md \
+            *.exe *.dmg SHA256SUMS.txt

@@ -1,25 +1,38 @@
-### 安装包下载
+# Apk Installer
 
-windows: [Apk.Installer.Setup.1.6.0.exe](https://github.com/zhujiaming/apk-installer/releases/download/1.6.0/Apk.Installer.Setup.1.6.0.exe)
+在 Windows 和 macOS 上将 APK 安装到一台或多台 Android 设备。Tauri 2 + Rust + 原生 HTML/CSS/JS，复用系统 WebView，内置对应平台的 ADB。
 
-macos: [Apk.Installer-1.6.0.dmg](https://github.com/zhujiaming/apk-installer/releases/download/1.6.0/Apk.Installer-1.6.0.dmg)
+[下载安装包](https://github.com/zhujiaming/apk-installer/releases/latest) · [构建记录](https://github.com/zhujiaming/apk-installer/actions/workflows/release.yml)
 
-### Apk Installer
+<img src="snapshot/preview.png" width="380" alt="安装窗口，示例设备与文件">
 
-  一款pc端使用的apk安装器，可以通过双击Apk直接将Apk安装到当前已连接Window/MacOs的Andorid手机设备上。
+## 使用
 
-### 支持
+1. Windows 10/11 x64 下载 `windows-x64.exe`；macOS 11 及以上按芯片选择 `macos-arm64.dmg`（Apple 芯片）或 `macos-x64.dmg`（Intel），拖入「应用程序」。安装包未商业签名或公证，请核对来源和 SHA-256。Windows 缺少 WebView2 时安装器会联网下载。
+2. 手机开启 USB 调试，连接电脑并在手机上授权。列表每 2 秒自动刷新，也可以手动刷新。仅首次检测到单台在线设备时默认选中；离线或未授权设备不可选。
+3. 浏览、拖入或双击打开 APK，勾选设备后点击安装。使用 `adb -s <序列号> install -r <路径>` 覆盖安装，不自动卸载旧应用。左下角查看每台设备的结果，右上角可切换本次运行使用的可信 ADB。
+4. 再次双击复用窗口，保留仍在线的选择。如需直接安装，打开右上角「再次双击 APK 时自动安装」。仅本次运行有效，所选设备掉线后自动关闭。安装期间打开多个文件只保留最后一个，待当前任务完成后切换。请只打开可信来源的 APK。
 
-  1. 同步支持windows、macOs，功能无差异；
-  2. 拆包即用，无额外配置（除安卓手机需要打开调试模式外），简洁无额外功能；[>>怎么打开手机调试模式](https://www.google.com/search?q=%E5%AE%89%E5%8D%93%E6%89%8B%E6%9C%BA%E6%80%8E%E4%B9%88%E6%89%93%E5%BC%80%E8%B0%83%E8%AF%95%E6%A8%A1%E5%BC%8F)
-  3. 自动关联为Apk文件默认打开方式，双击apk直接启动安装。；
-  4. 支持多个设备同时一键安装；
-  5. 安装状态日志提示；
+### 设置 APK 默认打开方式
 
-### 效果图
+- **Windows**：运行安装程序后，右键 `.apk` → 打开方式 → 选择其他应用 → Apk Installer → 始终。也可在系统默认应用中按 `.apk` 查找。
+- **macOS**：Finder 选中 `.apk` → 显示简介 → 打开方式 → Apk Installer → 全部更改。
 
-![效果图](./snapshot/page.jpg)
+应用注册可打开的文件类型，不强行更改系统已有的默认选择。
 
-### 另外
+## 开发与发布
 
-欢迎在issues中提出问题，或功能建议，或加入一起探讨开发，欢迎丢个⭐。
+安装 Node.js 24、Rust stable 和 [Tauri 平台开发依赖](https://v2.tauri.app/start/prerequisites/)。在项目根目录运行：
+
+```sh
+npm ci
+npm test
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+npm run dev
+npm run build -- --bundles dmg   # macOS
+npm run build -- --bundles nsis  # Windows
+```
+
+`src-tauri/build.rs` 从原仓库的 Platform Tools 34.0.3 中仅提取 ADB、Windows 所需 DLL 和 NOTICE。macOS 按目标架构裁剪 ADB 并做临时签名。产物位于 `src-tauri/target/release/bundle/`。
+
+更新 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json`（含标题）、锁文件和 `RELEASE.md` 后，推送对应的 `vX.Y.Z` 标签。GitHub Actions 分别构建三个安装包，全部成功才发布 Release 和 SHA-256 清单。对分支手动运行仅生成构建产物。

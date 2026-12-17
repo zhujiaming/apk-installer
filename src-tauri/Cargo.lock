@@ -44,6 +44,7 @@ version = "2.1.1"
 dependencies = [
  "flate2",
  "objc2-app-kit",
+ "objc2-foundation",
  "serde",
  "tauri",
  "tauri-build",
@@ -51,6 +52,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tempfile",
  "tokio",
+ "windows-sys 0.61.2",
  "zip",
 ]
 

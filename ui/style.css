@@ -70,10 +70,29 @@ header, footer { flex-shrink: 0; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+.language-row { margin-bottom: 5px; }
+#language {
+  font: inherit;
+  color: var(--blue);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: right;
+  text-align-last: right;
+  min-height: 26px;
+}
+#language:focus-visible { outline: 2px solid #5da8ff; outline-offset: 1px; }
+#hint { margin-bottom: 0; overflow-wrap: anywhere; }
+#status.error { color: #c03529; }
+#status.success { color: #118258; }
+#history time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 10px; }
+#history .placeholder { color: var(--muted); text-align: center; }
 @media (max-height: 180px) {
   #panel nav { height: 30px; }
   #panel { padding-bottom: 4px; }
   #options label, #options div { height: 30px; }
-  small { margin: 3px 5px 5px; line-height: 1.3; }
+  .language-row { margin-bottom: 4px; }
+  #options { font-size: 12px; }
+  small { margin: 2px 5px 5px; line-height: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

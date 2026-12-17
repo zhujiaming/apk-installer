@@ -1,5 +1,6 @@
 //! Read only the manifest root (Android ResourceTypes.h, ResXMLTree_*).
 //! Neither an APK filename nor ADB diagnostic text is a safe uninstall target.
+use crate::Language;
 use std::{fs::File, io::Read, path::Path, time::SystemTime};
 use tempfile::TempPath;
 
@@ -10,18 +11,36 @@ pub fn stamp(path: &Path) -> std::io::Result<(u64, SystemTime)> {
 
 // The source may be overwritten while the user considers the prompt. Retry
 // with a private copy of the exact APK whose package name was displayed.
-pub fn snapshot(path: &Path, before: (u64, SystemTime)) -> Result<(TempPath, String), String> {
+pub fn snapshot(
+    path: &Path,
+    before: (u64, SystemTime),
+    lang: Language,
+) -> Result<(TempPath, String), String> {
     let copy = || -> std::io::Result<TempPath> {
         let mut tmp = tempfile::Builder::new().suffix(".apk").tempfile()?;
         let len = std::io::copy(&mut File::open(path)?, &mut tmp)?;
         tmp.as_file().sync_all()?;
         if len != before.0 || stamp(path)? != before {
-            return Err(std::io::Error::other("安装包已更改，请重新选择"));
+            return Err(std::io::Error::other(lang.text(
+                "安装包已更改，请重新选择",
+                "The APK changed. Select it again.",
+            )));
         }
         Ok(tmp.into_temp_path())
     };
-    let tmp = copy().map_err(|e| format!("无法准备重装文件：{e}"))?;
-    let package = package_name(&tmp).ok_or("无法安全确认 APK 包名，未卸载")?;
+    let tmp = copy().map_err(|e| {
+        format!(
+            "{}{e}",
+            lang.text(
+                "无法准备重装文件：",
+                "Could not prepare APK for reinstall: "
+            )
+        )
+    })?;
+    let package = package_name(&tmp).ok_or(lang.text(
+        "无法安全确认 APK 包名，未卸载",
+        "Could not verify the APK package name. Nothing was uninstalled.",
+    ))?;
     Ok((tmp, package))
 }
 

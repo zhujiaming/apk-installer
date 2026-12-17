@@ -1,39 +1,47 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>APK 安装器</title>
+  <title>APK Installer</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <main id="home">
     <header>
-      <button id="file" title="选择 APK 文件">
+      <button id="file">
         <img src="package.png" width="42" height="42" alt="">
-        <span class="stack"><strong id="name">选择 APK 文件</strong><span id="path">也可以将文件拖到这里</span></span>
-        <span class="link" id="choose">浏览</span>
+        <span class="stack"><strong id="name"></strong><span id="path"></span></span>
+        <span class="link" id="choose"></span>
       </button>
-      <button id="settings" aria-label="安装设置" title="安装设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-width="3" d="M8 12h.01M12 12h.01M16 12h.01"/></svg></button>
+      <button id="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-width="3" d="M8 12h.01M12 12h.01M16 12h.01"/></svg></button>
     </header>
-    <nav><b id="count">连接设备</b><button id="all" hidden>全选</button><button id="refresh" title="刷新设备" aria-label="刷新设备"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></svg></button></nav>
-    <section id="devices" aria-label="设备列表"></section>
+    <nav><b id="count"></b><button id="all" hidden></button><button id="refresh"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></svg></button></nav>
+    <section id="devices"></section>
     <footer>
-      <button id="log" title="查看安装日志"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span id="status" role="status">正在检测设备…</span></button>
-      <button id="install" disabled>安装</button>
+      <button id="log"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span id="status" role="status"></span></button>
+      <button id="install" disabled></button>
     </footer>
   </main>
   <section id="panel" hidden>
-    <nav><button id="back">‹ 返回</button><strong id="heading"></strong></nav>
+    <nav><button id="back"></button><strong id="heading"></strong></nav>
     <div id="options" hidden>
-      <label><span>再次双击 APK 时自动安装</span><input type="checkbox" id="auto"></label>
-      <small>仅本次运行有效，安装到已选设备。请只打开可信文件。</small>
-      <div><b id="adb">内置 ADB</b><button id="reset" hidden>恢复内置</button><button id="custom">自定义路径</button></div>
-      <small id="hint">设为默认：右键 APK，在「打开方式」中选择此应用。macOS 请在「显示简介」中选择「全部更改」。</small>
+      <label class="language-row">
+        <span id="languageLabel"></span>
+        <select id="language">
+          <option id="system" value="system"></option>
+          <option lang="zh-CN" value="zh">简体中文</option>
+          <option lang="en" value="en">English</option>
+        </select>
+      </label>
+      <label><span id="autoLabel"></span><input type="checkbox" id="auto"></label>
+      <small id="caution"></small>
+      <div><b id="adb"></b><button id="reset" hidden></button><button id="custom"></button></div>
+      <small id="hint"></small>
     </div>
     <ol id="history" hidden></ol>
   </section>
-  <div id="drop" hidden>松开以打开 APK</div>
+  <div id="drop" hidden></div>
 </body>
 </html>

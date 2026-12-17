@@ -7,7 +7,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [{
-      "title": "APK 安装器 · 2.1.1", "theme": "Light",
+      "title": "APK Installer · 2.1.1", "theme": "Light",
       "width": 380, "height": 171, "center": true,
       "visible": false, "resizable": false, "maximizable": false
     }],
@@ -21,7 +21,7 @@
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "resources": ["tools/*"],
     "fileAssociations": [{
-      "ext": ["apk"], "name": "Android Package", "description": "Android 应用安装包",
+      "ext": ["apk"], "name": "Android Package", "description": "Android Package (.apk)",
       "role": "Viewer", "rank": "Default", "mimeType": "application/vnd.android.package-archive"
     }],
     "windows": {

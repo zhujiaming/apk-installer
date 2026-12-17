@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod adb;
 mod apk;
+mod language;
+use language::Language;
 use std::{
     path::{Path, PathBuf},
     sync::Mutex,
@@ -45,18 +47,21 @@ fn take_open(session: State<'_, Session>) -> Option<PathBuf> {
 }
 
 #[tauri::command]
-fn apk_size(path: PathBuf) -> Result<u64, String> {
+fn apk_size(path: PathBuf, lang: Language) -> Result<u64, String> {
     if !path.is_absolute() || !is_apk(&path) || !path.is_file() {
-        return Err("请选择有效的 .apk 文件".into());
+        return Err(lang
+            .text("请选择有效的 .apk 文件", "Choose a valid .apk file.")
+            .into());
     }
     path.metadata().map(|m| m.len()).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-async fn pick_apk(app: AppHandle) -> Option<PathBuf> {
+async fn pick_apk(app: AppHandle, lang: Language) -> Option<PathBuf> {
     app.dialog()
         .file()
-        .add_filter("Android 安装包", &["apk"])
+        .set_title(lang.text("选择 APK 文件", "Choose an APK file"))
+        .add_filter(lang.text("Android 安装包", "Android package"), &["apk"])
         .blocking_pick_file()?
         .into_path()
         .ok()
@@ -76,14 +81,21 @@ fn adb_path(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 #[tauri::command]
-async fn configure_adb(app: AppHandle, reset: bool) -> Result<Option<PathBuf>, String> {
+async fn configure_adb(
+    app: AppHandle,
+    reset: bool,
+    lang: Language,
+) -> Result<Option<PathBuf>, String> {
     let path = if reset {
         None
     } else {
         let Some(file) = app
             .dialog()
             .file()
-            .set_title("选择可信的 Android SDK 中的 adb")
+            .set_title(lang.text(
+                "选择可信的 Android SDK 中的 adb",
+                "Choose adb from a trusted Android SDK",
+            ))
             .blocking_pick_file()
         else {
             return Ok(None);
@@ -95,9 +107,9 @@ async fn configure_adb(app: AppHandle, reset: bool) -> Result<Option<PathBuf>, S
                 .file_name()
                 .is_some_and(|n| n.eq_ignore_ascii_case(name))
         {
-            return Err(format!("请选择 {name}"));
+            return Err(format!("{} {name}", lang.text("请选择", "Choose")));
         }
-        adb::devices(&path).await?;
+        adb::devices(&path, lang).await?;
         Some(path)
     };
     *app.state::<Session>().custom_adb.lock().unwrap() = path;
@@ -143,8 +155,12 @@ fn fit_devices(win: &tauri::WebviewWindow, count: usize) -> tauri::Result<()> {
 }
 
 #[tauri::command]
-async fn devices(app: AppHandle, window: tauri::WebviewWindow) -> Result<Vec<adb::Device>, String> {
-    let result = adb::devices(&adb_path(&app)?).await;
+async fn devices(
+    app: AppHandle,
+    window: tauri::WebviewWindow,
+    lang: Language,
+) -> Result<Vec<adb::Device>, String> {
+    let result = adb::devices(&adb_path(&app)?, lang).await;
     // A window manager error should never prevent device enumeration.
     if let Err(err) = fit_devices(&window, result.as_ref().map_or(0, Vec::len)) {
         eprintln!("调整窗口失败：{err}");
@@ -153,27 +169,42 @@ async fn devices(app: AppHandle, window: tauri::WebviewWindow) -> Result<Vec<adb
 }
 
 #[tauri::command]
-async fn install(app: AppHandle, path: String, serial: String) -> Result<adb::Outcome, String> {
-    apk_size(PathBuf::from(&path))?;
-    adb::install(&adb_path(&app)?, &serial, &path, |message| async move {
-        let Some(window) = app.get_webview_window("main") else {
-            return false;
-        };
-        let (tx, rx) = tokio::sync::oneshot::channel();
-        app.dialog()
-            .message(message)
-            .parent(&window)
-            .title("无法覆盖安装，是否卸载后重装？")
-            .kind(MessageDialogKind::Warning)
-            .buttons(MessageDialogButtons::OkCancelCustom(
-                "卸载并重新安装".into(),
-                "取消".into(),
-            ))
-            .show(move |approved| {
-                let _ = tx.send(approved);
-            });
-        rx.await.unwrap_or(false)
-    })
+async fn install(
+    app: AppHandle,
+    path: String,
+    serial: String,
+    lang: Language,
+) -> Result<adb::Outcome, String> {
+    apk_size(PathBuf::from(&path), lang)?;
+    adb::install(
+        &adb_path(&app)?,
+        &serial,
+        &path,
+        lang,
+        |message| async move {
+            let Some(window) = app.get_webview_window("main") else {
+                return false;
+            };
+            let (tx, rx) = tokio::sync::oneshot::channel();
+            app.dialog()
+                .message(message)
+                .parent(&window)
+                .title(lang.text(
+                    "无法覆盖安装，是否卸载后重装？",
+                    "Update failed. Uninstall and reinstall?",
+                ))
+                .kind(MessageDialogKind::Warning)
+                .buttons(MessageDialogButtons::OkCancelCustom(
+                    lang.text("卸载并重新安装", "Uninstall and reinstall")
+                        .into(),
+                    lang.text("取消", "Cancel").into(),
+                ))
+                .show(move |approved| {
+                    let _ = tx.send(approved);
+                });
+            rx.await.unwrap_or(false)
+        },
+    )
     .await
 }
 
@@ -195,6 +226,7 @@ fn main() {
             ..Session::default()
         })
         .invoke_handler(tauri::generate_handler![
+            language::set_language,
             take_open,
             apk_size,
             pick_apk,

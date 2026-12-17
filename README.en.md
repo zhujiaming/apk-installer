@@ -8,7 +8,7 @@ Open an APK on Windows or macOS and install it on one or more Android devices. A
 
 | Select devices | Installation log |
 | :---: | :---: |
-| <img src="snapshot/preview-en.png" width="380" alt="Three online devices selected and one awaiting authorization"> | <img src="snapshot/log-en.png" width="380" alt="Timestamped installation and reinstall results for each device"> |
+| <img src="snapshot/preview-en.png" width="380" alt="All three online devices selected for installation"> | <img src="snapshot/log-en.png" width="380" alt="Timestamped installation and reinstall results for each device"> |
 
 The screenshots use a sample APK and simulated devices. Click the status in the lower left to see per-device results, cancellations and ADB errors. The log keeps the last 150 entries for this session only.
 

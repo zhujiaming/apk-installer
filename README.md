@@ -8,7 +8,7 @@
 
 | 选择设备 | 安装日志 |
 | :---: | :---: |
-| <img src="snapshot/preview.png" width="380" alt="从四台设备中选择三台在线设备"> | <img src="snapshot/log.png" width="380" alt="按时间显示每台设备的安装及重装结果"> |
+| <img src="snapshot/preview.png" width="380" alt="三台设备全部在线且已选中，准备批量安装"> | <img src="snapshot/log.png" width="380" alt="按时间显示每台设备的安装及重装结果"> |
 
 截图使用示例 APK 和模拟设备。点击窗口左下角的状态文字可查看每台设备的安装结果、取消记录和 ADB 错误。日志仅保留本次运行的最近 150 条。
 

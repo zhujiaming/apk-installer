@@ -1,13 +1,20 @@
-### APK 安装器 2.1.1
+### APK Installer 2.2.0
 
-- **修复设备列表显示**：解决 macOS 下已识别设备、但设备行被标题栏挤压而不可见的问题。设备信息和底部安装按钮均可完整显示。
-- **保证最小高度**：无设备或仅连接一台时，列表至少保留一行（35 px）。窗口随设备数量变化，最多显示十行，超出后滚动查看。
-- **更新图标**：Windows、macOS 和安装窗口统一使用带 Android 机器人和向下安装箭头的手机图标。
+- **中英双语**：默认跟随系统，中文系统使用简体中文，其他系统使用英文。右上角「···」→「语言」可手动切换，立即生效并记住选择。
+- **界面和安装日志**：窗口标题、设备状态、设置、安装提示和卸载重装确认支持两种语言。切换时保留已选设备和本次日志，ADB 原始诊断信息不改写。
+- **使用说明**：更新了中文和英文 README，新增安装日志、设置和新版主界面的截图。
 
-| 系统 | 下载文件后缀 |
+### What's new
+
+- The app follows your system language by default: Simplified Chinese for Chinese locales, English otherwise. Go to **··· → Language** to switch immediately. Your choice is saved.
+- Window titles, device states, settings, the installation log and reinstall confirmations now support both languages. Switching preserves device selections and the session log. ADB diagnostics stay verbatim.
+- The Chinese and English guides include screenshots of the main window, installation log and settings.
+
+| Platform / 平台 | File suffix / 文件后缀 |
 | --- | --- |
 | Windows 10/11 x64 | `windows-x64.exe` |
-| macOS 11+，Apple 芯片 | `macos-arm64.dmg` |
-| macOS 11+，Intel | `macos-x64.dmg` |
+| macOS 11+ · Apple silicon | `macos-arm64.dmg` |
+| macOS 11+ · Intel | `macos-x64.dmg` |
 
-内置 ADB。手机需开启 USB 调试并确认授权。Windows 使用系统 WebView2，缺失时需联网下载。macOS 使用临时签名、未做 Apple 公证，Windows 未使用商业代码签名；系统可能提示无法验证开发者。请核对来源及 `SHA256SUMS.txt`。
+macOS 使用临时签名、未公证，Windows 未签名。请核对下载来源及 `SHA256SUMS.txt`。
+The macOS builds are ad hoc signed and not notarized. The Windows build is unsigned. Check the source and verify `SHA256SUMS.txt`.
